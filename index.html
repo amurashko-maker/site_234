@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Физический маятник — виртуальная лабораторная работа</title>
+
+  <!-- MathJax для красивых формул -->
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+      color: #333;
+    }
+    header {
+      background: #ffffff;
+      padding: 20px 20px 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .logo-circle {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid #ddd;
+      flex-shrink: 0;
+    }
+    .logo-circle img {
+      max-width: 80px;
+      height: auto;
+    }
+    .header-text h1 {
+      font-size: 1.05rem;
+      margin: 0;
+      text-transform: uppercase;
+    }
+    .header-text h2 {
+      font-size: 0.9rem;
+      margin: 3px 0 8px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+    .header-text h3 {
+      font-size: 1.1rem;
+      margin: 4px 0 0;
+      text-transform: uppercase;
+    }
+    .header-text p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 15px 20px;
+    }
+
+    /* Левое меню и контент */
+    .layout {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 15px;
+      align-items: flex-start;
+    }
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .tab-button {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      border: 1px solid #d0d7de;
+      background: #f6f8fa;
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+    .tab-button.active {
+      background: #005bb0;
+      color: #ffffff;
+      border-color: #005bb0;
+      font-weight: 600;
+    }
+
+    .content {
+      background: #ffffff;
+      padding: 15px 18px 20px;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      min-height: 300px;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+
+    h4 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+    p {
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+    ul, ol {
+      font-size: 0.95rem;
+      padding-left: 20px;
+    }
+    li + li {
+      margin-top: 3px;
+    }
+    .small-note {
+      font-size: 0.8rem;
+      color: #666;
+    }
+    .hint {
+      background: #fffbe6;
+      border-left: 4px solid #ffd24d;
+      padding: 8px 10px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    /* Схема установки */
+    .scheme-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 10px 0 5px;
+    }
+    .scheme {
+      width: 260px;
+      height: 280px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      position: relative;
+      background: #fafafa;
+    }
+    .scheme-label {
+      position: absolute;
+      font-size: 0.8rem;
+    }
+    .scheme-pivot {
+      position: absolute;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      background: #333;
+      border-radius: 50%;
+    }
+    .scheme-rod {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      width: 2px;
+      height: 180px;
+      background: #555;
+      transform-origin: top center;
+      transform: rotate(15deg);
+    }
+    .scheme-mass {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background: #b0c4de;
+      border: 1px solid #567;
+      bottom: 45px;
+      left: 50%;
+      transform: translateX(-50%) rotate(15deg);
+    }
+    .scheme-r-line {
+      position: absolute;
+      width: 2px;
+      height: 110px;
+      background: #d9534f;
+      top: 40px;
+      left: 50%;
+      transform-origin: top center;
+      transform: rotate(15deg);
+    }
+    .scheme-r-text {
+      position: absolute;
+      top: 100px;
+      left: 65%;
+    }
+    .scheme-g-arrow {
+      position: absolute;
+      width: 2px;
+      height: 50px;
+      background: #2f6f2f;
+      bottom: 15px;
+      left: 50%;
+    }
+    .scheme-g-arrow::after {
+      content: "";
+      position: absolute;
+      bottom: -4px;
+      left: -3px;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 6px solid #2f6f2f;
+    }
+
+    /* Эксперимент: таблица, инпуты */
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .input-row label {
+      font-size: 0.9rem;
+      flex: 1 1 140px;
+    }
+    .input-row input {
+      width: 100%;
+      padding: 5px 6px;
+      font-size: 0.9rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 4px 6px;
+      text-align: center;
+    }
+    th {
+      background: #f0f6ff;
+    }
+    button {
+      padding: 7px 14px;
+      background: #005bb0;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-top: 8px;
+    }
+    button:hover {
+      background: #004a8f;
+    }
+    .result-block {
+      background: #e9f5ff;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      resize: vertical;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: #fff;
+      margin-left: 4px;
+    }
+    .badge-ok { background: #3ca96b; }
+    .badge-bad { background: #d9534f; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="logo-circle">
+    <img src="logo.png" alt="Логотип Академии">
+  </div>
+  <div class="header-text">
+    <h1>БЕЛОРУССКАЯ ГОСУДАРСТВЕННАЯ АКАДЕМИЯ СВЯЗИ</h1>
+    <h2>КАФЕДРА ФИЗИЧЕСКИХ И МАТЕМАТИЧЕСКИХ ОСНОВ ИНФОРМАТИКИ</h2>
+    <h3>ВИРТУАЛЬНАЯ ЛАБОРАТОРНАЯ РАБОТА</h3>
+    <p><strong>ФИЗИЧЕСКИЙ МАЯТНИК</strong></p>
+    <p>Определение момента инерции физического маятника и исследование зависимости момента инерции от положения центра масс.</p>
+  </div>
+</header>
+
+<main>
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="tab-button active" data-tab="theory">Теория</button>
+      <button class="tab-button" data-tab="method">Методика</button>
+      <button class="tab-button" data-tab="experiment">Эксперимент</button>
+      <button class="tab-button" data-tab="analysis">Анализ данных</button>
+      <button class="tab-button" data-tab="test">Контрольные вопросы и выводы</button>
+    </aside>
+
+    <section class="content">
+      <!-- ТЕОРИЯ -->
+      <div id="theory" class="tab-content active">
+        <h4>1. Теоретические сведения</h4>
+        <p><strong>Физический маятник</strong> — это любое твёрдое тело, которое может совершать колебания вокруг неподвижной горизонтальной оси под действием силы тяжести.</p>
+        <p>При малых углах отклонения \(\varphi\) движение физического маятника можно считать гармоническим. Момент силы тяжести относительно оси подвеса O:</p>
+        <p>
+
+\[
+          M = m g r \sin\varphi \approx m g r\,\varphi
+        \]
+
+</p>
+        <p>Второй закон Ньютона для вращательного движения:
+          
+
+\[
+            M = J \beta = J \frac{d^2\varphi}{dt^2},
+          \]
+
+
+          где \(J\) — момент инерции маятника относительно оси подвеса, \(\beta\) — угловое ускорение.
+        </p>
+        <p>Подставляя момент силы и сравнивая с уравнением гармонических колебаний, получаем:
+          
+
+\[
+            \frac{d^2\varphi}{dt^2} = - \frac{m g r}{J}\,\varphi.
+          \]
+
+
+        </p>
+        <p>Отсюда период малых колебаний физического маятника:
+          
+
+\[
+            T = 2\pi \sqrt{\frac{J}{m g r}}.
+          \]
+
+
+        </p>
+        <p>Выразим момент инерции:
+          
+
+\[
+            J = \frac{m g r\, T^2}{4\pi^2}.
+          \]
+
+
+        </p>
+        <p class="small-note">
+          В эксперименте период определяют как \(\displaystyle T = \frac{t}{n}\), где \(t\) — время \(n\) полных колебаний маятника.
+        </p>
+
+        <h4>Схема установки</h4>
+        <div class="scheme-wrapper">
+          <div class="scheme">
+            <div class="scheme-pivot"></div>
+            <div class="scheme-rod"></div>
+            <div class="scheme-r-line"></div>
+            <div class="scheme-mass"></div>
+            <div class="scheme-g-arrow"></div>
+
+            <div class="scheme-label" style="top: 12px; left: 50%; transform: translateX(-50%);">
+              O — ось подвеса
+            </div>
+            <div class="scheme-label" style="top: 65px; left: 58%;">C</div>
+            <div class="scheme-label scheme-r-text">r</div>
+            <div class="scheme-label" style="bottom: 50px; left: 64%;">B</div>
+            <div class="scheme-label" style="bottom: 6px; left: 53%;">mg</div>
+            <div class="scheme-label" style="top: 65px; left: 30%;">\(\varphi\)</div>
+          </div>
+        </div>
+        <p class="small-note" style="text-align:center;">Рис. 1. Схема установки для исследования физического маятника.</p>
+      </div>
+
+      <!-- МЕТОДИКА -->
+      <div id="method" class="tab-content">
+        <h4>2. Методика проведения эксперимента</h4>
+        <ol>
+          <li><strong>Определение массы маятника.</strong> Измерьте общую массу маятника (стержень + груз) на весах. Запишите массу \(m\) в килограммах.</li>
+          <li><strong>Определение положения центра тяжести.</strong> Положите маятник горизонтально на призму и, смещая стержень, найдите положение равновесия. Точка, находящаяся над ребром призмы, и будет центром тяжести C. Измерьте расстояние \(r = OC\) от оси подвеса O до точки C с помощью линейки.</li>
+          <li><strong>Измерение периода.</strong> Подвесьте маятник за точку O на кронштейн. Отклоните маятник от положения равновесия на небольшой угол (конец стержня сместите на 6–8 см) и отпустите. Пропустите первые 3–4 колебания, затем включите секундомер в момент прохождения маятником крайнего положения и засеките время \(t\) для \(n\) полных колебаний (рекомендуется \(n = 30\)–\(50\)).</li>
+          <li><strong>Изменение положения груза.</strong> Передвиньте груз B по стержню на новое расстояние, изменив положение центра масс маятника, измерьте новое \(r\), повторите измерения времени \(t\) для того же числа колебаний \(n\).</li>
+          <li><strong>Повторение измерений.</strong> Выполните не менее 4–6 различных положений груза, фиксируя соответствующие значения \(r\), \(t\) и вычисляя период \(T = \frac{t}{n}\).</li>
+          <li><strong>Расчёт момента инерции.</strong> Для каждого опыта вычислите момент инерции по формуле:
+            
+
+\[
+              J = \frac{m g r\, T^2}{4\pi^2}.
+            \]
+
+
+          </li>
+          <li><strong>Графический анализ.</strong> По полученным значениям постройте график зависимости \(J(r)\) и оцените, как изменяется момент инерции при смещении центра масс.</li>
+        </ol>
+
+        <div class="hint">
+          <strong>Подсказка:</strong> для уменьшения относительной погрешности измеряйте время большого числа колебаний (не менее 30) и следите за малостью угла отклонения.
+        </div>
+      </div>
+
+      <!-- ЭКСПЕРИМЕНТ -->
+      <div id="experiment" class="tab-content">
+        <h4>3. Эксперимент: ввод данных</h4>
+
+        <div class="input-row">
+          <label>Масса маятника \(m\), кг:
+            <input type="number" id="mass" step="0.001" placeholder="например, 0.850">
+          </label>
+          <label>Ускорение свободного падения \(g\), м/с²:
+            <input type="number" id="gvalue" step="0.01" value="9.81">
+          </label>
+        </div>
+        <div class="input-row">
+          <label>Число колебаний \(n\) (одно и то же для всех опытов):
+            <input type="number" id="nvalue" step="1" value="30">
+          </label>
+        </div>
+
+        <p class="small-note">Заполните таблицу: расстояние \(r\) от оси подвеса до центра масс и время \(t\) для выбранного числа колебаний \(n\).</p>
+
+        <table id="data-table">
+          <thead>
+            <tr>
+              <th>№</th>
+              <th>\(r\), м</th>
+              <th>\(t\), с (время \(n\) колебаний)</th>
+              <th>\(T = t/n\), с</th>
+              <th>\(J\), кг·м²</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 6 строк -->
+            <tr>
+              <td>1</td>
+              <td><input type="number" step="0.001" class="r-input"></td>
+              <td><input type="number" step="0.01"  class="t-input"></td>
+              <td class="T-cell"></td>
+              <td class="J-cell"></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><input type="number" step="0.001" class="r-input"></td>
+              <td><input type="number" step="0.01"  class="t-input"></td>
+              <td class="T-cell"></td>
+              <td class="J-cell"></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><input type="number" step="0.001" class="r-input"></td>
+              <td><input type="number" step="0.01"  class="t-input"></td>
+              <td class="T-cell"></td>
+              <td class="J-cell"></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><input type="number" step="0.001" class="r-input"></td>
+              <td><input type="number" step="0.01"  class="t-input"></td>
+              <td class="T-cell"></td>
+              <td class="J-cell"></td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><input type="number" step="0.001" class="r-input"></td>
+              <td><input type="number" step="0.01"  class="t-input"></td>
+              <td class="T-cell"></td>
+              <td class="J-cell"></td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td><input type="number" step="0.001" class="r-input"></td>
+              <td><input type="number" step="0.01"  class="t-input"></td>
+              <td class="T-cell"></td>
+              <td class="J-cell"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <button onclick="calculateJ()">Рассчитать \(T\) и \(J\)</button>
+        <div id="exp-results" class="result-block" style="display:none;"></div>
+      </div>
+
+      <!-- АНАЛИЗ ДАННЫХ -->
+      <div id="analysis" class="tab-content">
+        <h4>4. Анализ данных и погрешности</h4>
+        <p>По результатам измерений в предыдущей вкладке рассчитайте:</p>
+        <ul>
+          <li><strong>Средний момент инерции</strong> по всем опытам:
+            
+
+\[
+              J_{\text{ср}} = \frac{1}{N}\sum_{i=1}^{N} J_i.
+            \]
+
+
+          </li>
+          <li><strong>Абсолютное отклонение</strong> отдельных измерений от среднего:
+            
+
+\[
+              \Delta J_i = |J_i - J_{\text{ср}}|.
+            \]
+
+
+          </li>
+          <li><strong>Среднеквадратичное отклонение</strong> (оценка разброса):
+            
+
+\[
+              \sigma_J = \sqrt{\frac{1}{N-1}\sum_{i=1}^{N}(J_i - J_{\text{ср}})^2}.
+            \]
+
+
+          </li>
+        </ul>
+
+        <p>Ниже автоматически вычисляется \(J_{\text{ср}}\), \(\sigma_J\) и относительный разброс.</p>
+        <button onclick="analyzeData()">Выполнить анализ на основе рассчитанных \(J\)</button>
+
+        <div id="analysis-results" class="result-block" style="display:none;"></div>
+
+        <h4 style="margin-top:15px;">График зависимости \(J(r)\)</h4>
+        <p>Используя пары \((r_i, J_i)\), построить график \(J(r)\) в тетради или в электронном виде.</p>
+        <p>Кратко опишите характер полученной зависимости и возможные источники разброса точек:</p>
+        <textarea id="analysis-text" placeholder="Например: При увеличении r момент инерции J возрастает..."></textarea>
+      </div>
+
+      <!-- КОНТРОЛЬНЫЕ ВОПРОСЫ И ВЫВОДЫ -->
+      <div id="test" class="tab-content">
+        <h4>5. Контрольные вопросы</h4>
+        <ol>
+          <li>Дайте определение физического маятника.</li>
+          <li>Сформулируйте определение момента инерции материальной точки и твёрдого тела относительно оси вращения.</li>
+          <li>Дайте определение момента силы и запишите его:
+            <ul>
+              <li>через расстояние от линии действия силы до оси вращения;</li>
+              <li>через плечо силы.</li>
+            </ul>
+          </li>
+          <li>Запишите уравнение движения физического маятника при малых углах и выведите формулу для периода его колебаний.</li>
+          <li>Почему для измерения периода берут время большого числа колебаний, а не одного?</li>
+          <li>Какие основные источники погрешностей в данной работе и как можно уменьшить их влияние?</li>
+        </ol>
+
+        <textarea placeholder="Здесь студент может вписать ответы на контрольные вопросы."></textarea>
+
+        <h4 style="margin-top:15px;">6. Выводы</h4>
+        <p>Сформулируйте выводы по работе:</p>
+        <ul>
+          <li>полученное среднее значение момента инерции маятника;</li>
+          <li>оценка разброса и погрешности измерений;</li>
+          <li>характер зависимости момента инерции от положения центра масс;</li>
+          <li>основные причины расхождений и пути улучшения точности.</li>
+        </ul>
+        <textarea placeholder="Итоговые выводы по лабораторной работе."></textarea>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  // Переключение вкладок
+  const tabButtons = document.querySelectorAll('.tab-button');
+  const tabContents = document.querySelectorAll('.tab-content');
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.getAttribute('data-tab');
+      tabButtons.forEach(b => b.classList.remove('active'));
+      tabContents.forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        MathJax.typesetPromise();
+      }
+    });
+  });
+
+  // Расчёт T и J
+  function calculateJ() {
+    const m = parseFloat(document.getElementById("mass").value);
+    const g = parseFloat(document.getElementById("gvalue").value);
+    const n = parseInt(document.getElementById("nvalue").value, 10);
+
+    if (isNaN(m) || isNaN(g) || isNaN(n) || m <= 0 || g <= 0 || n <= 0) {
+      alert("Введите корректные значения m, g и n.");
+      return;
+    }
+
+    const table = document.getElementById("data-table").tBodies[0];
+    const rows = Array.from(table.rows);
+    let Jvalues = [];
+    let rvalues = [];
+
+    rows.forEach(row => {
+      const rInput = row.querySelector(".r-input");
+      const tInput = row.querySelector(".t-input");
+      const TCell = row.querySelector(".T-cell");
+      const JCell = row.querySelector(".J-cell");
+
+      TCell.textContent = "";
+      JCell.textContent = "";
+
+      const r = parseFloat(rInput.value);
+      const t = parseFloat(tInput.value);
+
+      if (!isNaN(r) && !isNaN(t) && r > 0 && t > 0) {
+        const T = t / n;
+        const J = (m * g * r * T * T) / (4 * Math.PI * Math.PI);
+        TCell.textContent = T.toFixed(3);
+        JCell.textContent = J.toExponential(3);
+        Jvalues.push(J);
+        rvalues.push(r);
+      }
+    });
+
+    if (Jvalues.length === 0) {
+      alert("Заполните хотя бы одну строку корректными r и t.");
+      return;
+    }
+
+    const resDiv = document.getElementById("exp-results");
+    resDiv.style.display = "block";
+    resDiv.innerHTML = `
+      <p><strong>Расчёт выполнен.</strong> Значения периода T и момента инерции J для введённых опытов занесены в таблицу.</p>
+      <p class="small-note">Перейдите на вкладку «Анализ данных» для оценки среднего значения и погрешностей.</p>
+    `;
+
+    // Сохраняем значения в window для последующего анализа
+    window._Jvalues = Jvalues;
+    window._rvalues = rvalues;
+  }
+
+  // Анализ данных
+  function analyzeData() {
+    const Jvalues = window._Jvalues || [];
+    if (!Jvalues.length) {
+      alert("Сначала выполните расчёт на вкладке «Эксперимент».");
+      return;
+    }
+
+    const N = Jvalues.length;
+    const Javg = Jvalues.reduce((a, b) => a + b, 0) / N;
+
+    let sumSq = 0;
+    if (N > 1) {
+      Jvalues.forEach(J => {
+        const diff = J - Javg;
+        sumSq += diff * diff;
+      });
+    }
+    let sigma = null;
+    if (N > 1) {
+      sigma = Math.sqrt(sumSq / (N - 1));
+    }
+    const relSpread = sigma ? (sigma / Javg) * 100 : null;
+
+    const resultDiv = document.getElementById("analysis-results");
+    resultDiv.style.display = "block";
+
+    let badge = "";
+    if (relSpread !== null) {
+      if (relSpread < 5) {
+        badge = '<span class="badge badge-ok">Хорошая согласованность измерений</span>';
+      } else {
+        badge = '<span class="badge badge-bad">Разброс велик — рекомендуется перепроверить измерения</span>';
+      }
+    }
+
+    resultDiv.innerHTML = `
+      <p><strong>Число использованных опытов N:</strong> ${N}</p>
+      <p><strong>Средний момент инерции</strong> \(J_{\text{ср}}\): ${Javg.toExponential(4)} кг·м²</p>
+      <p><strong>Оценка σ</strong> (по J): ${
+        sigma ? sigma.toExponential(3) + " кг·м²" : "для одной точки σ не определяется"
+      }</p>
+      <p><strong>Относительный разброс</strong>: ${
+        relSpread !== null ? relSpread.toFixed(2) + " %" : "—"
+      } ${badge}</p>
+      <p class="small-note">Сравните \(J_{\text{ср}}\) с теоретическим значением (если оно известно) и сделайте вывод о точности метода.</p>
+    `;
+
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      MathJax.typesetPromise();
+    }
+  }
+</script>
+</body>
+</html>
